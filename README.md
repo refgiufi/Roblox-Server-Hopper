@@ -2,7 +2,7 @@
 
 # 🚀 Roblox Server Hopper
 
-**Aplikasi desktop Windows modern untuk pindah server (*server hop*) game Roblox secara cepat, otomatis, dan 100% aman — tanpa exploit/injector.**
+**A fast, modern Windows desktop utility to server-hop any Roblox experience automatically or on demand — 100% external and safe, with zero exploits or client injection.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#)
@@ -18,100 +18,100 @@
 
 ---
 
-## ✨ Fitur Utama
+## ✨ Features
 
-- **⚡ Pre-Loaded Server List (Cepat & Anti Rate-Limit 429)**  
-  Daftar server langsung dimuat otomatis saat aplikasi dibuka dalam **1 request ringan** (`10 / 25 / 50 / 100` server). Proses hop manual maupun auto-hop berjalan **instan** dari daftar lokal tanpa menunggu API lagi.
-- **🎯 Strategi Pemilihan Server Fleksibel**  
-  - **Paling Sepi** — Memprioritaskan server dengan pemain paling sedikit & ping terendah.
-  - **Random** — Memilih server acak yang belum penuh.
-  - **Rentang Pemain** — Filter khusus berdasarkan batas `Min Pemain` dan `Max Pemain`.
-- **🔁 Auto-Hop 1-per-1 + Live Counter**  
-  Pindah server otomatis sesuai interval (**Detik** atau **Menit**) dilengkapi panel counter real-time: **Hitung Mundur (`MM:SS`)**, **Progres Sudah Di-Hop**, dan **Total Hop Sesi**.
-- **✅ Penanda Server `[✓ SUDAH HOP]`**  
-  Setiap server yang sudah dikunjungi langsung ditandai agar tidak dimasuki ulang, dan akan di-reset bersih saat kamu klik **`↻ Refresh Server List`**.
-- **⭐ Preset Daftar Game Favorit**  
-  Simpan banyak game Roblox (Place ID atau langsung paste link `roblox.com/games/...`) ke dropdown preset agar mudah gonta-ganti game dalam 1 klik.
-- **⌨️ Global Hotkey (Tetap Aktif Saat Bermain)**  
-  Kontrol langsung dari dalam game tanpa perlu *Alt+Tab*.
-- **🔄 Auto-Close Roblox Lama**  
-  Opsi otomatis menutup `RobloxPlayerBeta.exe` sebelumnya agar tidak bentrok sesi saat join server baru.
+- **⚡ Pre-Loaded Server List (Instant Hop & Anti Rate-Limit 429)**  
+  Automatically fetches public servers on startup in a **single lightweight API request** (`10 / 25 / 50 / 100` servers). Both manual and auto hops launch **instantly** from the local cache without spamming the Roblox API.
+- **🎯 Flexible Server Selection Strategies**  
+  - **Lowest Players** — Prioritizes the emptiest servers with the lowest ping.
+  - **Random** — Picks a random non-full server.
+  - **Player Range** — Filters servers within your custom `Min Players` and `Max Players` bounds.
+- **🔁 1-by-1 Auto-Hop with Live Counters**  
+  Automatically cycles through servers on a configurable interval (**Seconds** or **Minutes**) with a real-time dashboard displaying **Countdown (`MM:SS`)**, **Hopped Progress**, and **Session Hops**.
+- **✅ Hopped Server Tracking (`[✓ HOPPED]`)**  
+  Every server you join is marked `[✓ HOPPED]` so you never land in the same server twice. Clicking **`↻ Refresh Server List`** fetches a fresh batch and resets all markers.
+- **⭐ Favorite Game Presets**  
+  Save multiple Roblox games (by Place ID or direct `roblox.com/games/...` URL) into a preset dropdown for 1-click switching.
+- **⌨️ Global Hotkeys (Works In-Game)**  
+  Trigger hops or toggle Auto-Hop anytime without Alt-Tabbing out of Roblox.
+- **🔄 Auto-Close Existing Roblox Client**  
+  Optional toggle (enabled by default) to cleanly close `RobloxPlayerBeta.exe` before joining the next server to prevent session conflicts.
 
 ---
 
-## ⌨️ Hotkey Global
+## ⌨️ Global Hotkeys
 
-| Tombol | Fungsi |
+| Key | Action |
 | :---: | :--- |
-| **`F8`** | **Hop Sekarang** — Langsung pindah ke server berikutnya yang belum di-Hop |
-| **`F9`** | **Mulai / Stop Auto-Hop** — Mengaktifkan atau menghentikan timer Auto-Hop |
+| **`F8`** | **Hop Now** — Instantly join the next unvisited server in the loaded list |
+| **`F9`** | **Start / Stop Auto-Hop** — Toggle the automatic interval server hopper |
 
 ---
 
-## 🛠️ Cara Menjalankan (Dari Source Code)
+## 🛠️ Quick Start (From Source)
 
-### 1. Clone Repository
+### 1. Clone the Repository
 ```bash
-git clone https://github.com/<username-kamu>/roblox-server-hopper.git
-cd roblox-server-hopper
+git clone https://github.com/refgiufi/Roblox-Server-Hopper.git
+cd Roblox-Server-Hopper
 ```
 
-### 2. Install Dependensi
+### 2. Install Dependencies
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Jalankan Aplikasi
+### 3. Run the App
 ```bash
 python hopper_app.py
 ```
 
 ---
 
-## 📦 Build Menjadi File `.exe` (Standalone)
+## 📦 Build Standalone `.exe` (Windows)
 
-Ingin menjalankan tanpa membuka terminal atau tanpa repot menjalankan Python?
+Prefer a single executable you can double-click without opening a terminal?
 
-Cukup klik dua kali **`build_exe.bat`**, atau jalankan lewat Command Prompt / PowerShell:
+Double-click **`build_exe.bat`**, or run it from PowerShell / Command Prompt:
 ```powershell
 .\build_exe.bat
 ```
-Setelah proses build PyInstaller selesai, file executable siap pakai akan tersedia di:
+Once PyInstaller finishes, your standalone executable will be located at:
 ```text
 dist\RobloxServerHopper.exe
 ```
 
 ---
 
-## 📂 Struktur Proyek
+## 📂 Project Structure
 
 ```text
-roblox-server-hopper/
+Roblox-Server-Hopper/
 ├── assets/
-│   └── screenshot.png     # Preview tampilan aplikasi
-├── hopper_app.py          # Antarmuka GUI (CustomTkinter) & Global Hotkey
-├── roblox_api.py          # Client Roblox Public Games API & Launcher roblox://
-├── storage.py             # Penyimpanan konfigurasi & preset game (hopper_config.json)
-├── build_exe.bat          # Script build otomatis ke .exe (PyInstaller)
-├── requirements.txt       # Daftar dependensi Python
-├── LICENSE                # Lisensi MIT
-└── README.md              # Dokumentasi proyek
+│   └── screenshot.png     # Application UI preview
+├── hopper_app.py          # CustomTkinter desktop GUI & global hotkeys
+├── roblox_api.py          # Roblox Public Games API client & roblox:// launcher
+├── storage.py             # Persistent settings & game presets (hopper_config.json)
+├── build_exe.bat          # One-click PyInstaller build script
+├── requirements.txt       # Python dependencies
+├── LICENSE                # MIT License
+└── README.md              # Documentation
 ```
 
 ---
 
-## 🛡️ Keamanan & Disclaimer
+## 🛡️ Safety & Disclaimer
 
-- Aplikasi ini **100% eksternal** dan hanya menggunakan **Roblox Public Games API** (`games.roblox.com/v1/games/{placeId}/servers/Public`) serta protokol resmi **`roblox://`**.
-- **Tidak** menyuntikkan script, **tidak** memodifikasi client/memori Roblox, dan **tidak** meminta login atau menyimpan cookie/password akun Roblox.
-- Proyek ini tidak berafiliasi dengan Roblox Corporation.
+- This tool is **100% external** and only uses the official **Roblox Public Games API** (`games.roblox.com/v1/games/{placeId}/servers/Public`) together with the official **`roblox://`** URI protocol.
+- It does **not** inject scripts, modify Roblox memory/files, or collect/store any Roblox login credentials or cookies.
+- This project is not affiliated with or endorsed by Roblox Corporation.
 
 ---
 
 <div align="center">
 
-Dibuat dengan ❤️ oleh **[@Refgiufi](https://www.instagram.com/refgiufi/)**
+Created with ❤️ by **[@Refgiufi](https://www.instagram.com/refgiufi/)**
 
-Jika tools ini membantu, jangan lupa kasih ⭐ di repository ini!
+If you find this tool useful, consider giving this repository a ⭐!
 
 </div>

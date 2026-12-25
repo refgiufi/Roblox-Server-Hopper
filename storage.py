@@ -1,4 +1,4 @@
-"""Persistent configuration and visited-server history storage."""
+"""Persistent configuration and game preset storage."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "max_players": 5,
     "fetch_limit": 10,  # 10 | 25 | 50 | 100
     "interval_value": 60,
-    "interval_unit": "Detik",  # "Detik" | "Menit"
+    "interval_unit": "Seconds",  # "Seconds" | "Minutes"
     "auto_close_roblox": True,
     "visited_servers": [],
     "game_presets": list(DEFAULT_PRESETS),
@@ -58,6 +58,15 @@ def load_config() -> dict[str, Any]:
     if not isinstance(config.get("visited_servers"), list):
         config["visited_servers"] = []
 
+    # Normalize legacy unit labels if any
+    unit = config.get("interval_unit", "Seconds")
+    if unit == "Detik":
+        config["interval_unit"] = "Seconds"
+    elif unit == "Menit":
+        config["interval_unit"] = "Minutes"
+    elif unit not in ("Seconds", "Minutes"):
+        config["interval_unit"] = "Seconds"
+
     raw_presets = config.get("game_presets")
     valid_presets: list[dict[str, str]] = []
     if isinstance(raw_presets, list):
@@ -81,7 +90,7 @@ def load_config() -> dict[str, Any]:
 
 
 def save_config(config: dict[str, Any]) -> None:
-    """Persist settings and visited history to hopper_config.json."""
+    """Persist settings and presets to hopper_config.json."""
     to_save = dict(config)
     visited = to_save.get("visited_servers", [])
     if isinstance(visited, list) and len(visited) > MAX_HISTORY_SIZE:

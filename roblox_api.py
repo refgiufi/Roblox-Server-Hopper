@@ -22,6 +22,8 @@ ROBLOX_SERVERS_API = (
 
 PLACE_ID_URL_RE = re.compile(r"roblox\.com/games/(\d+)", re.IGNORECASE)
 
+VALID_LIMITS = (10, 25, 50, 100)
+
 
 @dataclass(frozen=True)
 class ServerInfo:
@@ -42,11 +44,19 @@ class RobloxApiError(RuntimeError):
     """Raised when the Roblox public servers API fails."""
 
 
+def normalize_limit(limit: int) -> int:
+    """Map an integer to the closest valid Roblox API page limit (10, 25, 50, 100)."""
+    for val in VALID_LIMITS:
+        if limit <= val:
+            return val
+    return 100
+
+
 def parse_place_id(raw_value: str) -> str:
     """Extract a numeric Roblox Place ID from a raw ID or Roblox game URL."""
     cleaned = raw_value.strip()
     if not cleaned:
-        raise ValueError("Place ID atau link game tidak boleh kosong.")
+        raise ValueError("Place ID or game URL cannot be empty.")
 
     if cleaned.isdigit():
         return cleaned
@@ -56,20 +66,9 @@ def parse_place_id(raw_value: str) -> str:
         return match.group(1)
 
     raise ValueError(
-        "Format Place ID tidak valid. Masukkan angka Place ID atau link "
-        "roblox.com/games/<ID>/..."
+        "Invalid Place ID format. Enter a numeric Place ID or a "
+        "roblox.com/games/<ID>/... URL."
     )
-
-
-VALID_LIMITS = (10, 25, 50, 100)
-
-
-def normalize_limit(limit: int) -> int:
-    """Map an integer to the closest valid Roblox API page limit (10, 25, 50, 100)."""
-    for val in VALID_LIMITS:
-        if limit <= val:
-            return val
-    return 100
 
 
 def fetch_public_servers(
@@ -97,7 +96,6 @@ def fetch_public_servers(
 
     for page_idx in range(max(1, max_pages)):
         if page_idx > 0:
-            # Polite delay between pages if multi-page fetch is ever used
             time.sleep(1.2)
 
         params: dict[str, str | int] = {
@@ -133,21 +131,21 @@ def fetch_public_servers(
             break
 
         if response is None:
-            raise RobloxApiError(f"Gagal terhubung ke API Roblox: {last_error}")
+            raise RobloxApiError(f"Failed to connect to Roblox API: {last_error}")
 
         if response.status_code == 429:
             raise RobloxApiError(
-                "API Roblox sedang rate-limit (429). Tunggu beberapa detik lalu coba lagi."
+                "Roblox API is rate-limiting requests (HTTP 429). Please wait a few seconds and try again."
             )
 
-        if response.status_code == 400 or response.status_code == 404:
+        if response.status_code in (400, 404):
             raise RobloxApiError(
-                f"Place ID {place_id} tidak ditemukan atau tidak valid (HTTP {response.status_code})."
+                f"Place ID {place_id} was not found or is invalid (HTTP {response.status_code})."
             )
 
         if response.status_code != 200:
             raise RobloxApiError(
-                f"API Roblox mengembalikan status HTTP {response.status_code}."
+                f"Roblox API returned unexpected HTTP status {response.status_code}."
             )
 
         payload = response.json()
@@ -206,7 +204,7 @@ def build_server_queue(
         random.shuffle(candidates)
         return candidates
 
-    # Default: "lowest" (Paling Sepi) sorted by player count asc, then ping asc
+    # Default: "lowest" sorted by player count ascending, then ping ascending
     candidates.sort(
         key=lambda s: (s.playing, s.ping if s.ping is not None else 9999)
     )
@@ -254,7 +252,6 @@ def close_roblox_client() -> int:
             continue
 
     if closed > 0:
-        # Give processes a moment to exit gracefully before force-killing
         time.sleep(0.6)
         for proc in psutil.process_iter(attrs=["pid", "name"]):
             try:

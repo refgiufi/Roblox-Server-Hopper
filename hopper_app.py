@@ -12,7 +12,6 @@ import customtkinter as ctk
 import keyboard
 
 from roblox_api import (
-    DEFAULT_GAME_NAME,
     DEFAULT_PLACE_ID,
     RobloxApiError,
     ServerInfo,
@@ -25,9 +24,9 @@ from roblox_api import (
 from storage import load_config, save_config
 
 MODE_LABELS = {
-    "lowest": "Paling Sepi",
+    "lowest": "Lowest Players",
     "random": "Random",
-    "range": "Rentang Pemain",
+    "range": "Player Range",
 }
 LABEL_TO_MODE = {v: k for k, v in MODE_LABELS.items()}
 
@@ -73,8 +72,8 @@ class ServerHopperApp(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self._on_close)
         self._tick_timer()
 
-        self._log("Siap! Memuat daftar server sesuai Place ID yang terpasang...")
-        self._log("Hotkey global: F8 = Hop Sekarang | F9 = Mulai/Stop Auto-Hop.")
+        self._log("Ready! Loading server list for the selected Place ID...")
+        self._log("Global hotkeys active: F8 = Hop Now | F9 = Start/Stop Auto-Hop.")
         # Auto-load server list immediately on startup (1 lightweight API request)
         self.after(250, lambda: self.refresh_server_list(silent_cooldown=True))
 
@@ -107,7 +106,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             header,
-            text="Pre-loaded Server List (Cepat & Anti Rate-Limit 429)",
+            text="Pre-loaded Server List (Instant Hop & Anti Rate-Limit 429)",
             font=ctk.CTkFont(size=12),
             text_color="#9CA3AF",
         ).grid(row=1, column=0, columnspan=2, padx=16, pady=(0, 10), sticky="w")
@@ -125,13 +124,13 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             preset_row,
-            text="Preset Game:",
+            text="Game Preset:",
             font=ctk.CTkFont(size=12, weight="bold"),
         ).grid(row=0, column=0, padx=(0, 8), sticky="w")
 
         self.preset_menu = ctk.CTkOptionMenu(
             preset_row,
-            values=["(Belum ada preset)"],
+            values=["(No presets saved)"],
             command=self._on_preset_selected,
             height=30,
         )
@@ -139,8 +138,8 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkButton(
             preset_row,
-            text="+ Simpan",
-            width=82,
+            text="+ Save",
+            width=76,
             height=30,
             fg_color="#059669",
             hover_color="#047857",
@@ -150,7 +149,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkButton(
             preset_row,
-            text="Hapus",
+            text="Delete",
             width=66,
             height=30,
             fg_color="#7F1D1D",
@@ -161,14 +160,14 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             game_frame,
-            text="Place ID atau Link Game Roblox",
+            text="Roblox Place ID or Game URL",
             font=ctk.CTkFont(size=12, weight="bold"),
             text_color="#D1D5DB",
         ).grid(row=1, column=0, columnspan=2, padx=14, pady=(2, 4), sticky="w")
 
         self.place_entry = ctk.CTkEntry(
             game_frame,
-            placeholder_text="Masukkan Place ID atau paste link roblox.com/games/...",
+            placeholder_text="Enter Place ID or paste roblox.com/games/... URL",
             height=34,
         )
         self.place_entry.grid(row=2, column=0, padx=(14, 8), pady=(0, 10), sticky="ew")
@@ -176,7 +175,7 @@ class ServerHopperApp(ctk.CTk):
         self.refresh_btn = ctk.CTkButton(
             game_frame,
             text="↻ Refresh Server List",
-            width=160,
+            width=165,
             height=34,
             fg_color="#2563EB",
             hover_color="#1D4ED8",
@@ -195,17 +194,11 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             top_filter,
-            text="Strategi Pemilihan Server",
+            text="Server Selection Strategy",
             font=ctk.CTkFont(size=13, weight="bold"),
         ).pack(side="left")
 
-        ctk.CTkLabel(
-            top_filter,
-            text="Jumlah Load:",
-            font=ctk.CTkFont(size=12),
-            text_color="#9CA3AF",
-        ).pack(side="right", padx=(8, 6))
-
+        # Pack dropdown first on the right so "Load Count:" sits cleanly to its left
         self.limit_menu = ctk.CTkOptionMenu(
             top_filter,
             values=FETCH_LIMIT_OPTIONS,
@@ -213,6 +206,13 @@ class ServerHopperApp(ctk.CTk):
             height=26,
         )
         self.limit_menu.pack(side="right")
+
+        ctk.CTkLabel(
+            top_filter,
+            text="Load Count:",
+            font=ctk.CTkFont(size=12),
+            text_color="#9CA3AF",
+        ).pack(side="right", padx=(8, 6))
 
         self.mode_selector = ctk.CTkSegmentedButton(
             filter_frame,
@@ -225,18 +225,18 @@ class ServerHopperApp(ctk.CTk):
         range_row = ctk.CTkFrame(filter_frame, fg_color="transparent")
         range_row.grid(row=2, column=0, padx=14, pady=(0, 10), sticky="ew")
 
-        ctk.CTkLabel(range_row, text="Min Pemain:").pack(side="left", padx=(0, 6))
+        ctk.CTkLabel(range_row, text="Min Players:").pack(side="left", padx=(0, 6))
         self.min_entry = ctk.CTkEntry(range_row, width=60, height=28)
         self.min_entry.pack(side="left", padx=(0, 14))
 
-        ctk.CTkLabel(range_row, text="Max Pemain:").pack(side="left", padx=(0, 6))
+        ctk.CTkLabel(range_row, text="Max Players:").pack(side="left", padx=(0, 6))
         self.max_entry = ctk.CTkEntry(range_row, width=60, height=28)
         self.max_entry.pack(side="left", padx=(0, 10))
 
         self.apply_range_btn = ctk.CTkButton(
             range_row,
-            text="Terapkan",
-            width=80,
+            text="Apply",
+            width=76,
             height=28,
             fg_color="#374151",
             hover_color="#4B5563",
@@ -256,7 +256,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             interval_row,
-            text="Interval Auto-Hop:",
+            text="Auto-Hop Interval:",
             font=ctk.CTkFont(size=13, weight="bold"),
         ).pack(side="left", padx=(0, 8))
 
@@ -265,8 +265,8 @@ class ServerHopperApp(ctk.CTk):
 
         self.unit_menu = ctk.CTkOptionMenu(
             interval_row,
-            values=["Detik", "Menit"],
-            width=90,
+            values=["Seconds", "Minutes"],
+            width=96,
             height=30,
         )
         self.unit_menu.pack(side="left", padx=(0, 12))
@@ -274,7 +274,7 @@ class ServerHopperApp(ctk.CTk):
         self.auto_close_var = ctk.BooleanVar(value=True)
         self.auto_close_cb = ctk.CTkCheckBox(
             ctrl_frame,
-            text="Auto-Close Roblox lama sebelum join server baru (direkomendasikan)",
+            text="Auto-close existing Roblox client before joining a new server (recommended)",
             variable=self.auto_close_var,
             font=ctk.CTkFont(size=12),
         )
@@ -293,7 +293,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             counter_panel,
-            text="HITUNG MUNDUR",
+            text="COUNTDOWN",
             font=ctk.CTkFont(size=10, weight="bold"),
             text_color="#9CA3AF",
         ).grid(row=0, column=0, padx=10, pady=(8, 0))
@@ -307,7 +307,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             counter_panel,
-            text="SUDAH DI-HOP",
+            text="HOPPED",
             font=ctk.CTkFont(size=10, weight="bold"),
             text_color="#9CA3AF",
         ).grid(row=0, column=1, padx=10, pady=(8, 0))
@@ -321,7 +321,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             counter_panel,
-            text="TOTAL HOP SESI",
+            text="SESSION HOPS",
             font=ctk.CTkFont(size=10, weight="bold"),
             text_color="#9CA3AF",
         ).grid(row=0, column=2, padx=10, pady=(8, 0))
@@ -335,7 +335,7 @@ class ServerHopperApp(ctk.CTk):
 
         self.hop_btn = ctk.CTkButton(
             ctrl_frame,
-            text="Hop Sekarang  (F8)",
+            text="Hop Now  (F8)",
             height=40,
             font=ctk.CTkFont(size=14, weight="bold"),
             command=self.trigger_manual_hop,
@@ -344,7 +344,7 @@ class ServerHopperApp(ctk.CTk):
 
         self.auto_hop_btn = ctk.CTkButton(
             ctrl_frame,
-            text="Mulai Auto-Hop  (F9)",
+            text="Start Auto-Hop  (F9)",
             height=40,
             font=ctk.CTkFont(size=14, weight="bold"),
             fg_color="#059669",
@@ -364,14 +364,14 @@ class ServerHopperApp(ctk.CTk):
 
         self.list_title_label = ctk.CTkLabel(
             list_header,
-            text="Daftar Server Aktif (0 server)",
+            text="Active Server List (0 servers)",
             font=ctk.CTkFont(size=12, weight="bold"),
         )
         self.list_title_label.pack(side="left")
 
         ctk.CTkLabel(
             list_header,
-            text="Tanda ✓ reset saat Refresh Server List",
+            text="✓ markers reset on Refresh Server List",
             font=ctk.CTkFont(size=11),
             text_color="#9CA3AF",
         ).pack(side="right")
@@ -393,7 +393,7 @@ class ServerHopperApp(ctk.CTk):
 
         ctk.CTkLabel(
             log_frame,
-            text="Log Aktivitas",
+            text="Activity Log",
             font=ctk.CTkFont(size=12, weight="bold"),
         ).grid(row=0, column=0, padx=14, pady=(8, 2), sticky="w")
 
@@ -471,8 +471,8 @@ class ServerHopperApp(ctk.CTk):
         self.interval_entry.delete(0, "end")
         self.interval_entry.insert(0, str(self.config_data.get("interval_value", 60)))
 
-        unit = self.config_data.get("interval_unit", "Detik")
-        self.unit_menu.set(unit if unit in ("Detik", "Menit") else "Detik")
+        unit = self.config_data.get("interval_unit", "Seconds")
+        self.unit_menu.set(unit if unit in ("Seconds", "Minutes") else "Seconds")
 
         self.auto_close_var.set(bool(self.config_data.get("auto_close_roblox", True)))
         self._update_counters_ui()
@@ -509,7 +509,7 @@ class ServerHopperApp(ctk.CTk):
 
     def _get_interval_seconds(self) -> int:
         val = self._parse_int(self.interval_entry.get(), 60, minimum=1)
-        if self.unit_menu.get() == "Menit":
+        if self.unit_menu.get() == "Minutes":
             return max(10, val * 60)
         return max(10, val)
 
@@ -521,8 +521,8 @@ class ServerHopperApp(ctk.CTk):
         self, select_place_id: Optional[str] = None
     ) -> None:
         if not self.game_presets:
-            self.preset_menu.configure(values=["(Belum ada preset)"])
-            self.preset_menu.set("(Belum ada preset)")
+            self.preset_menu.configure(values=["(No presets saved)"])
+            self.preset_menu.set("(No presets saved)")
             return
 
         labels = [self._format_preset_label(p) for p in self.game_presets]
@@ -543,7 +543,7 @@ class ServerHopperApp(ctk.CTk):
                 self.place_entry.insert(0, preset["place_id"])
                 self._collect_and_save_config()
                 self._log(
-                    f"Ganti game ke preset '{preset['name']}' (Place ID: {preset['place_id']})."
+                    f"Switched game to preset '{preset['name']}' (Place ID: {preset['place_id']})."
                 )
                 if not self._is_busy:
                     self.refresh_server_list(silent_cooldown=False)
@@ -557,15 +557,14 @@ class ServerHopperApp(ctk.CTk):
             return
 
         dialog = ctk.CTkInputDialog(
-            text=f"Masukkan nama game untuk Place ID {place_id}:",
-            title="Simpan Preset Game",
+            text=f"Enter a game name for Place ID {place_id}:",
+            title="Save Game Preset",
         )
         name = dialog.get_input()
         if not name or not name.strip():
             return
         clean_name = name.strip()
 
-        # Update existing preset if same Place ID, otherwise append new
         updated = False
         for preset in self.game_presets:
             if preset["place_id"] == place_id:
@@ -577,11 +576,11 @@ class ServerHopperApp(ctk.CTk):
 
         self._refresh_preset_dropdown(select_place_id=place_id)
         self._collect_and_save_config()
-        self._log(f"Preset game '{clean_name}' ({place_id}) disimpan!")
+        self._log(f"Saved game preset '{clean_name}' ({place_id}).")
 
     def _delete_selected_preset(self) -> None:
         if not self.game_presets:
-            self._log("Tidak ada preset untuk dihapus.")
+            self._log("No presets available to delete.")
             return
 
         selected = self.preset_menu.get()
@@ -592,13 +591,13 @@ class ServerHopperApp(ctk.CTk):
                 break
 
         if removed is None:
-            self._log("Pilih preset yang ingin dihapus terlebih dahulu.")
+            self._log("Select a preset to delete first.")
             return
 
         self._refresh_preset_dropdown()
         self._collect_and_save_config()
         self._log(
-            f"Preset game '{removed['name']}' ({removed['place_id']}) telah dihapus."
+            f"Deleted game preset '{removed['name']}' ({removed['place_id']})."
         )
 
     def _update_range_inputs_state(self, selected_label: str) -> None:
@@ -620,7 +619,6 @@ class ServerHopperApp(ctk.CTk):
         min_p = self._parse_int(self.min_entry.get(), 1, minimum=0)
         max_p = self._parse_int(self.max_entry.get(), 5, minimum=1)
 
-        # Keep all eligible servers from _raw_servers (including already-hopped ones so UI shows ✓)
         self._ordered_servers = build_server_queue(
             servers=self._raw_servers,
             mode=mode,
@@ -637,20 +635,20 @@ class ServerHopperApp(ctk.CTk):
             1 for s in self._ordered_servers if s.id in self._hopped_ids
         )
         self.list_title_label.configure(
-            text=f"Daftar Server Aktif ({total} server • {hopped_in_list} sudah di-Hop)"
+            text=f"Active Server List ({total} servers • {hopped_in_list} hopped)"
         )
 
         lines: list[str] = []
         if not self._ordered_servers:
-            lines.append("  Belum ada server yang dimuat. Klik 'Refresh Server List'.")
+            lines.append("  No servers loaded yet. Click 'Refresh Server List'.")
         else:
             for idx, srv in enumerate(self._ordered_servers, start=1):
                 is_hopped = srv.id in self._hopped_ids
-                status = "[✓ SUDAH HOP]" if is_hopped else "[• SIAP     ]"
+                status = "[✓ HOPPED]" if is_hopped else "[• READY ]"
                 ping_str = f"{srv.ping:>3}ms" if srv.ping is not None else "  N/A"
                 players_str = f"{srv.playing:>2}/{srv.max_players:<2}"
                 lines.append(
-                    f" {idx:>2}. {status}  ID: {srv.id[:8]}...  |  Pemain: {players_str}  |  Ping: {ping_str}"
+                    f" {idx:>2}. {status}  ID: {srv.id[:8]}...  |  Players: {players_str}  |  Ping: {ping_str}"
                 )
 
         self.server_list_box.configure(state="normal")
@@ -699,7 +697,7 @@ class ServerHopperApp(ctk.CTk):
             keyboard.add_hotkey("f9", lambda: self.after(0, self.toggle_auto_hop))
             self._hotkeys_registered = True
         except Exception as exc:
-            self._log(f"Peringatan: Hotkey global tidak aktif ({exc}).")
+            self._log(f"Warning: Global hotkeys could not be registered ({exc}).")
 
     # ------------------------------------------------------------------
     # Refresh Server List (1 single lightweight API request)
@@ -712,12 +710,12 @@ class ServerHopperApp(ctk.CTk):
             if elapsed < 3.0:
                 wait_left = int(round(3.0 - elapsed))
                 self._log(
-                    f"Tunggu {max(1, wait_left)} detik sebelum refresh lagi agar tidak kena rate-limit 429."
+                    f"Please wait {max(1, wait_left)}s before refreshing again to avoid HTTP 429 rate-limits."
                 )
                 return
 
         if not self._action_lock.acquire(blocking=False):
-            self._log("Masih ada proses berjalan, tunggu sebentar...")
+            self._log("Another operation is currently in progress, please wait...")
             return
 
         try:
@@ -728,9 +726,9 @@ class ServerHopperApp(ctk.CTk):
             return
 
         self._is_busy = True
-        self.refresh_btn.configure(state="disabled", text="Memuat...")
+        self.refresh_btn.configure(state="disabled", text="Loading...")
         self.hop_btn.configure(state="disabled")
-        self._set_status("● Memuat Server...", "#FBBF24")
+        self._set_status("● Loading Servers...", "#FBBF24")
 
         mode = LABEL_TO_MODE.get(self.mode_selector.get(), "lowest")
         min_p = self._parse_int(self.min_entry.get(), 1, minimum=0)
@@ -759,7 +757,7 @@ class ServerHopperApp(ctk.CTk):
         try:
             sort_order = "Asc" if mode == "lowest" else "Desc"
             self._log(
-                f"Mengambil {limit} server (Place ID: {place_id}, 1 request)..."
+                f"Fetching {limit} public servers (Place ID: {place_id}, 1 request)..."
             )
             servers = fetch_public_servers(
                 place_id=place_id,
@@ -771,7 +769,7 @@ class ServerHopperApp(ctk.CTk):
             self._last_refresh_at = time.monotonic()
 
             if not servers:
-                self._log("Tidak ada server publik yang tersedia saat ini.")
+                self._log("No available public servers found at the moment.")
                 return
 
             # Reset hopped markers when server list is refreshed
@@ -791,14 +789,14 @@ class ServerHopperApp(ctk.CTk):
             self.after(0, self._collect_and_save_config)
 
             self._log(
-                f"Berhasil memuat {len(self._ordered_servers)} server siap hop! "
-                "Status ✓ sudah di-reset."
+                f"Loaded {len(self._ordered_servers)} servers ready to hop! "
+                "All ✓ markers have been reset."
             )
             success = True
         except RobloxApiError as exc:
             self._log(f"API Error: {exc}")
         except Exception as exc:
-            self._log(f"Terjadi kesalahan saat refresh: {exc}")
+            self._log(f"Unexpected error while refreshing: {exc}")
         finally:
             self.after(0, lambda: self._finish_refresh(success, auto_hop_after))
 
@@ -810,11 +808,10 @@ class ServerHopperApp(ctk.CTk):
             self._action_lock.release()
 
         if self._auto_hop_active:
-            self._set_status("● Auto-Hop Aktif", "#60A5FA")
+            self._set_status("● Auto-Hop Active", "#60A5FA")
             if auto_hop_after and success:
                 self._start_hop_from_cache()
             elif auto_hop_after and not success:
-                # Retry on next interval if refresh hit 429
                 self._next_hop_at = time.monotonic() + self._get_interval_seconds()
         else:
             self._set_status("● Standby", "#4ADE80")
@@ -830,10 +827,9 @@ class ServerHopperApp(ctk.CTk):
 
     def trigger_manual_hop(self) -> None:
         if self._is_busy:
-            self._log("Masih ada proses berjalan, tunggu sebentar...")
+            self._log("Another operation is currently in progress, please wait...")
             return
 
-        # If Place ID changed since last refresh, remind / refresh first
         try:
             current_pid = parse_place_id(self.place_entry.get())
         except ValueError as exc:
@@ -841,15 +837,15 @@ class ServerHopperApp(ctk.CTk):
             return
 
         if not self._ordered_servers or self._loaded_place_id != current_pid:
-            self._log("Daftar server belum dimuat untuk Place ID ini. Memuat dulu...")
+            self._log("Server list not loaded for this Place ID yet. Refreshing first...")
             self.refresh_server_list(silent_cooldown=True, auto_hop_after=False)
             return
 
         target = self._get_next_unhopped_server()
         if target is None:
             self._log(
-                "Semua server di daftar sudah ditandai ✓ Sudah Hop! "
-                "Klik 'Refresh Server List' untuk mengambil daftar server baru."
+                "All servers in the list are marked ✓ HOPPED! "
+                "Click 'Refresh Server List' to fetch a fresh batch."
             )
             return
 
@@ -860,13 +856,13 @@ class ServerHopperApp(ctk.CTk):
             self._auto_hop_active = False
             self._next_hop_at = None
             self.auto_hop_btn.configure(
-                text="Mulai Auto-Hop  (F9)",
+                text="Start Auto-Hop  (F9)",
                 fg_color="#059669",
                 hover_color="#047857",
             )
             self.countdown_label.configure(text="00:00", text_color="#60A5FA")
             self._set_status("● Standby", "#4ADE80")
-            self._log("Auto-Hop dihentikan.")
+            self._log("Auto-Hop stopped.")
             return
 
         try:
@@ -883,12 +879,11 @@ class ServerHopperApp(ctk.CTk):
             fg_color="#DC2626",
             hover_color="#B91C1C",
         )
-        self._set_status("● Auto-Hop Aktif", "#60A5FA")
+        self._set_status("● Auto-Hop Active", "#60A5FA")
         self._log(
-            f"Auto-Hop dimulai (interval {interval_sec} detik). Hop 1 per 1 dari daftar server..."
+            f"Auto-Hop started (every {interval_sec}s). Hopping 1-by-1 from loaded list..."
         )
 
-        # If we already have unhopped servers for this Place ID, hop immediately!
         if (
             self._loaded_place_id == current_pid
             and self._get_next_unhopped_server() is not None
@@ -910,7 +905,7 @@ class ServerHopperApp(ctk.CTk):
                         self._start_hop_from_cache()
                     else:
                         self._log(
-                            "Semua server di daftar sudah di-Hop. Auto-refresh daftar server baru..."
+                            "All servers in the list have been hopped. Auto-refreshing fresh list..."
                         )
                         self.refresh_server_list(
                             silent_cooldown=True, auto_hop_after=True
@@ -943,7 +938,7 @@ class ServerHopperApp(ctk.CTk):
         self._is_busy = True
         self.hop_btn.configure(state="disabled")
         self.refresh_btn.configure(state="disabled")
-        self._set_status("● Join Server...", "#FBBF24")
+        self._set_status("● Joining Server...", "#FBBF24")
 
         worker = threading.Thread(
             target=self._hop_worker,
@@ -959,7 +954,7 @@ class ServerHopperApp(ctk.CTk):
             if auto_close:
                 closed = close_roblox_client()
                 if closed > 0:
-                    self._log(f"Menutup {closed} proses Roblox lama...")
+                    self._log(f"Closed {closed} existing Roblox process(es)...")
                     time.sleep(1.0)
 
             launch_roblox_server(place_id, target.id)
@@ -975,11 +970,11 @@ class ServerHopperApp(ctk.CTk):
                 1 for s in self._ordered_servers if s.id in self._hopped_ids
             )
             self._log(
-                f"✓ Join server {target.id[:8]}... [{hopped_count}/{len(self._ordered_servers)}] "
-                f"| Pemain: {target.playing}/{target.max_players} | Ping: {ping_str}"
+                f"✓ Joined server {target.id[:8]}... [{hopped_count}/{len(self._ordered_servers)}] "
+                f"| Players: {target.playing}/{target.max_players} | Ping: {ping_str}"
             )
         except Exception as exc:
-            self._log(f"Gagal membuka server: {exc}")
+            self._log(f"Failed to launch server: {exc}")
         finally:
             self.after(0, self._finish_hop)
 
@@ -989,7 +984,7 @@ class ServerHopperApp(ctk.CTk):
         self.refresh_btn.configure(state="normal")
         if self._auto_hop_active:
             self._next_hop_at = time.monotonic() + self._get_interval_seconds()
-            self._set_status("● Auto-Hop Aktif", "#60A5FA")
+            self._set_status("● Auto-Hop Active", "#60A5FA")
         else:
             self._next_hop_at = None
             self._set_status("● Standby", "#4ADE80")
